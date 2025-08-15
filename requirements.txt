@@ -1,0 +1,6 @@
+# No dependencies required - uses Python standard library only
+
+# Development tools (optional):
+# pytest
+# black  
+# flake8
