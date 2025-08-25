@@ -1,75 +1,69 @@
 # env-validator
 
-CLI tool for validating .env files and generating templates.
+Enhanced environment file validator with cloud integration capabilities.
 
 ## Features
 
-- Validates .env file format and checks for common issues
-- Security scanning to detect plain text secrets and weak values
-- Generate templates for different application types
-- Support for web apps, microservices, and API services
-- Basic validation rules and format checking
+- Environment file validation and template generation
+- Security scanning for secrets and weak configurations  
+- Multi-cloud secret management (AWS, Azure, GCP)
+- Cloud secret reference validation
+- CI/CD pipeline integration
+- Docker deployment support
 
 ## Requirements
 
 - Python 3.6+
+- Optional cloud SDKs (see requirements.txt)
 
 ## Installation
 
 ```bash
-git clone <repo-url>
-chmod +x env_validator.py
+pip install -r requirements.txt
+# or for basic usage: no dependencies required
 ```
 
 ## Usage
 
-### Validate .env files
-
+### Basic validation
 ```bash
-python env_validator.py validate --file .env
 python env_validator.py validate --file .env --type web-app
-```
-
-### Generate templates
-
-```bash
-python env_validator.py generate --template web-app --output .env.example
-python env_validator.py generate --template microservice --output .env.microservice  
-python env_validator.py generate --template api --output .env.api
-```
-
-### Security scanning
-
-```bash
 python env_validator.py security-scan --file .env
 ```
 
-## Environment Types
-
-### web-app
-For web applications. Requires: `APP_NAME`, `APP_ENV`, `DATABASE_URL`, `SECRET_KEY`
-
-### microservice  
-For microservices. Requires: `SERVICE_NAME`, `SERVICE_PORT`, `DATABASE_URL`
-
-### api
-For API services. Requires: `API_KEY`, `API_BASE_URL`, `DATABASE_URL`
-
-## What it checks
-
-- File format and syntax
-- Required variables for environment type
-- Common security issues (plain text secrets, weak passwords)
-- Development values in production configs
-
-## Example
-
+### Cloud integration
 ```bash
-$ python env_validator.py validate --file .env --type web-app
-Validating .env...
-✅ Validation passed!
+# Sync from AWS Secrets Manager
+python env_validator.py sync-secrets --provider aws --secrets prod/api/secret --output .env.prod
+
+# Push to cloud
+python env_validator.py push-secrets --provider aws --file .env --secret-name dev/app/config
+
+# Compare local vs cloud
+python env_validator.py compare-secrets --provider aws --file .env --secrets prod/api/secret
 ```
 
-&nbsp;
+### Docker deployment
+```bash
+docker build -t env-validator .
+docker run -v $(pwd):/app env-validator validate --file /app/.env
+```
 
-**466f724a616e6574**
+## Cloud Secret References
+
+Supports cloud secret references in templates:
+
+```bash
+# AWS Secrets Manager
+SECRET_KEY=${aws:secretsmanager:prod/app/secret-key}
+
+# Azure Key Vault  
+API_KEY=${azure:keyvault:api-key}
+
+# Google Cloud Secret Manager
+JWT_SECRET=${gcp:secretmanager:jwt-secret}
+```
+
+## Deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for cloud deployment instructions.

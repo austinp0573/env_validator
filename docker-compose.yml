@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  env-validator:
+    build: .
+    volumes:
+      - .:/app
+      - ~/.aws:/home/validator/.aws:ro
+      - ~/.azure:/home/validator/.azure:ro
+    environment:
+      - AWS_PROFILE=default
+    working_dir: /app
+    command: validate --file .env.example
+
+  dev:
+    build: .
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: bash
+    stdin_open: true
+    tty: true
